@@ -4,15 +4,17 @@ import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowRight, Phone } from 'lucide-react'
 
+// Stable playlist constant to satisfy react-hooks/exhaustive-deps
+const PLAYLIST = [
+  '/videos/Greenthumb Website Shot 1.mp4',
+  '/videos/Greenthumb Website Shot 2.mp4',
+  '/videos/Greenthumb Website Shot 3.mp4',
+  '/videos/Greenthumb Website Shot 4.mp4',
+]
+
 export default function Hero() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [shouldLoadVideo, setShouldLoadVideo] = useState(false)
-  const playlist = [
-    '/videos/Greenthumb Website Shot 1.mp4',
-    '/videos/Greenthumb Website Shot 2.mp4',
-    '/videos/Greenthumb Website Shot 3.mp4',
-    '/videos/Greenthumb Website Shot 4.mp4',
-  ]
   const [videoIndex, setVideoIndex] = useState(0)
 
   // Defer background video loading until after first interaction or idle time
@@ -52,12 +54,12 @@ export default function Hero() {
     }
 
     // Set current source
-    el.src = playlist[videoIndex % playlist.length]
+    el.src = PLAYLIST[videoIndex % PLAYLIST.length]
     el.load()
 
     const onCanPlay = () => ensurePlay()
     const onEnded = () => {
-      setVideoIndex((i) => (i + 1) % playlist.length)
+      setVideoIndex((i) => (i + 1) % PLAYLIST.length)
     }
 
     el.addEventListener('canplay', onCanPlay, { once: true })
