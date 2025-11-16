@@ -8,7 +8,7 @@ export default function Footer() {
   const currentYear = new Date().getFullYear()
 
   return (
-    <footer className="bg-gray-900 text-gray-300">
+    <footer className="bg-gray-900 text-gray-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
           {/* Company Info */}
@@ -20,10 +20,10 @@ export default function Footer() {
               className="mb-6"
             >
               <Logo variant="full" light={false} width={200} height={60} className="mb-4" />
-              <p className="text-gray-400 text-lg mb-4">
+              <p className="text-gray-300 text-lg mb-4">
                 Best Irrigation & Lawn Care Company in Kenya
               </p>
-              <p className="text-gray-400 leading-relaxed">
+              <p className="text-gray-300 leading-relaxed">
                 Kenya&apos;s leading provider of professional lawn care services, smart irrigation systems, garden maintenance, and hydroponic solutions. 
                 Serving Nairobi, Kenya, and East Africa with excellence.
               </p>

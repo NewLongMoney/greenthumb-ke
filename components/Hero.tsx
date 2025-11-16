@@ -92,7 +92,7 @@ export default function Hero() {
                 href="#contact"
                 whileHover={{ scale: 1.05, y: -2 }}
                 whileTap={{ scale: 0.95 }}
-                className="group bg-brand-green text-white px-8 py-4 rounded-lg font-semibold text-lg shadow-2xl hover:bg-primary-600 hover:shadow-brand-green/50 flex items-center space-x-2 min-w-[280px] justify-center"
+                className="group bg-[#557026] text-white px-8 py-4 rounded-lg font-semibold text-lg shadow-2xl hover:bg-[#43581f] hover:shadow-brand-green/50 flex items-center space-x-2 min-w-[280px] justify-center"
               >
                 <span>Start Your Transformation</span>
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />

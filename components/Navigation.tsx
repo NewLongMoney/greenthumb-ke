@@ -62,7 +62,7 @@ export default function Navigation({ variant = 'standard' }: NavigationProps = {
         }`}
       >
         <div
-          className={`relative overflow-hidden rounded-full border px-6 py-3 shadow-[0_20px_45px_-18px_rgba(15,23,42,0.45)] backdrop-blur-2xl transition-colors duration-300 ${
+          className={`relative overflow-visible rounded-full border px-6 py-3 shadow-[0_20px_45px_-18px_rgba(15,23,42,0.45)] backdrop-blur-2xl transition-colors duration-300 ${
             hasScrolled ? 'border-black/10 bg-white/95' : 'border-white/40 bg-white/80'
           }`}
         >
@@ -85,7 +85,12 @@ export default function Navigation({ variant = 'standard' }: NavigationProps = {
                 onMouseEnter={() => setIsServicesOpen(true)}
                 onMouseLeave={() => setIsServicesOpen(false)}
               >
-                <button className="flex items-center space-x-1 font-medium text-slate-900 transition-colors hover:text-brand-green">
+                <button
+                  className="flex items-center space-x-1 font-medium text-slate-900 transition-colors hover:text-brand-green"
+                  onClick={() => setIsServicesOpen((v) => !v)}
+                  aria-haspopup="menu"
+                  aria-expanded={isServicesOpen}
+                >
                   <span>Services</span>
                   <ChevronDown className="w-4 h-4" />
                 </button>
@@ -96,7 +101,7 @@ export default function Navigation({ variant = 'standard' }: NavigationProps = {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: 10 }}
-                      className="absolute top-full left-0 mt-2 w-56 overflow-hidden rounded-2xl border border-black/5 bg-white/90 py-2 shadow-xl backdrop-blur"
+                      className="absolute top-full left-0 mt-2 w-56 overflow-hidden rounded-2xl border border-black/5 bg-white/95 py-2 shadow-xl backdrop-blur z-[60]"
                     >
                       {services.map((service) => (
                         <Link
