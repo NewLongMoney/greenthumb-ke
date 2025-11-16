@@ -7,6 +7,13 @@ import { ArrowRight, Phone } from 'lucide-react'
 export default function Hero() {
   const videoRef = useRef<HTMLVideoElement>(null)
   const [shouldLoadVideo, setShouldLoadVideo] = useState(false)
+  const playlist = [
+    '/videos/Greenthumb Website Shot 1.mp4',
+    '/videos/Greenthumb Website Shot 2.mp4',
+    '/videos/Greenthumb Website Shot 3.mp4',
+    '/videos/Greenthumb Website Shot 4.mp4',
+  ]
+  const [videoIndex, setVideoIndex] = useState(0)
 
   // Defer background video loading until after first interaction or idle time
   useEffect(() => {
@@ -27,6 +34,41 @@ export default function Hero() {
       }
     }
   }, [])
+
+  // Lightweight playlist handler: when one video ends, load the next source and play.
+  useEffect(() => {
+    if (!shouldLoadVideo) return
+    const el = videoRef.current
+    if (!el) return
+
+    const ensurePlay = () => {
+      el.muted = true
+      el.playsInline = true
+      el.autoplay = true
+      el.play().catch(() => {
+        // retry shortly if autoplay was blocked momentarily
+        setTimeout(() => el.play().catch(() => {}), 150)
+      })
+    }
+
+    // Set current source
+    el.src = playlist[videoIndex % playlist.length]
+    el.load()
+
+    const onCanPlay = () => ensurePlay()
+    const onEnded = () => {
+      setVideoIndex((i) => (i + 1) % playlist.length)
+    }
+
+    el.addEventListener('canplay', onCanPlay, { once: true })
+    el.addEventListener('ended', onEnded)
+    // Fallback: if already ready, play
+    if (el.readyState >= 2) ensurePlay()
+
+    return () => {
+      el.removeEventListener('ended', onEnded)
+    }
+  }, [shouldLoadVideo, videoIndex])
 
   return (
     <section className="relative min-h-[100svh] w-full overflow-hidden">
