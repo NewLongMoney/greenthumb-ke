@@ -1,461 +1,52 @@
 'use client'
 
-import { useState, useEffect, useRef, useMemo } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { ArrowRight, Phone } from 'lucide-react'
 
 export default function Hero() {
-  const [currentVideoIndex, setCurrentVideoIndex] = useState(0)
-  const [activeVideo, setActiveVideo] = useState<'video1' | 'video2'>('video1')
-  const video1Ref = useRef<HTMLVideoElement>(null)
-  const video2Ref = useRef<HTMLVideoElement>(null)
-  const switchTimerRef = useRef<NodeJS.Timeout | null>(null)
+  const videoRef = useRef<HTMLVideoElement>(null)
+  const [shouldLoadVideo, setShouldLoadVideo] = useState(false)
 
-  const videos = useMemo(() => [
-    '/videos/Greenthumb Website Shot 1.mp4',
-    '/videos/Greenthumb Website Shot 2.mp4',
-    '/videos/Greenthumb Website Shot 3.mp4',
-    '/videos/Greenthumb Website Shot 4.mp4',
-  ], [])
-
-  // Preload videos without blocking initial render using requestIdleCallback fallback
+  // Defer background video loading until after first interaction or idle time
   useEffect(() => {
-    const preloadLinks: HTMLLinkElement[] = []
+    const enable = () => setShouldLoadVideo(true)
+    const idleId =
+      typeof (window as any).requestIdleCallback === 'function'
+        ? (window as any).requestIdleCallback(() => setShouldLoadVideo(true))
+        : window.setTimeout(() => setShouldLoadVideo(true), 1200)
 
-    const createPreloadLinks = () => {
-      videos.forEach((videoSrc, index) => {
-        const link = document.createElement('link')
-        link.rel = 'preload'
-        link.as = 'video'
-        link.href = videoSrc
-        link.type = 'video/mp4'
-        if (index === 0) {
-          link.setAttribute('fetchpriority', 'high')
-        }
-        document.head.appendChild(link)
-        preloadLinks.push(link)
-      })
-    }
-
-    let idleId: number | null = null
-    let fallbackTimeoutId: number | null = null
-
-    if (typeof (window as any).requestIdleCallback === 'function') {
-      idleId = (window as any).requestIdleCallback(() => {
-        createPreloadLinks()
-      })
-    } else {
-      fallbackTimeoutId = window.setTimeout(() => {
-        createPreloadLinks()
-      }, 200)
-    }
+    const events = ['touchstart', 'click', 'keydown', 'mousemove', 'scroll']
+    events.forEach((evt) => document.addEventListener(evt, enable, { once: true, passive: true }))
 
     return () => {
-      if (idleId !== null && typeof (window as any).cancelIdleCallback === 'function') {
-        ;(window as any).cancelIdleCallback(idleId)
-      }
-      if (fallbackTimeoutId !== null) {
-        window.clearTimeout(fallbackTimeoutId)
-      }
-
-      preloadLinks.forEach(link => {
-        if (link.parentNode) {
-          link.parentNode.removeChild(link)
-        }
-      })
-    }
-  }, [videos])
-
-  // Continuous monitoring to ensure videos never pause
-  useEffect(() => {
-    const monitorVideos = () => {
-      const video1 = video1Ref.current
-      const video2 = video2Ref.current
-      
-      const forcePlay = async (video: HTMLVideoElement | null) => {
-        if (!video) return
-        if (video.paused && !video.ended) {
-          try {
-            video.muted = true
-            video.volume = 0
-            await video.play()
-          } catch (error) {
-            // Retry immediately
-            setTimeout(() => forcePlay(video), 100)
-          }
-        }
-      }
-      
-      forcePlay(video1)
-      forcePlay(video2)
-    }
-
-    let monitorInterval: ReturnType<typeof setInterval> | null = null
-
-    const startMonitoring = () => {
-      if (!monitorInterval) {
-        monitorInterval = setInterval(monitorVideos, 250)
-      }
-    }
-
-    const stopMonitoring = () => {
-      if (monitorInterval) {
-        clearInterval(monitorInterval)
-        monitorInterval = null
-      }
-    }
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        startMonitoring()
+      if (typeof (window as any).cancelIdleCallback === 'function') {
+        ;(window as any).cancelIdleCallback(idleId as any)
       } else {
-        stopMonitoring()
+        clearTimeout(idleId as any)
       }
-    }
-
-    if (document.visibilityState === 'visible') {
-      startMonitoring()
-    }
-
-    document.addEventListener('visibilitychange', handleVisibilityChange)
-
-    return () => {
-      stopMonitoring()
-      document.removeEventListener('visibilitychange', handleVisibilityChange)
-    }
-  }, [])
-
-  // Initialize first video with aggressive preloading
-  useEffect(() => {
-    const currentVideo = video1Ref.current
-    if (!currentVideo) return
-
-    currentVideo.muted = true
-    currentVideo.volume = 0
-    currentVideo.playsInline = true
-    currentVideo.setAttribute('playsinline', 'true')
-    currentVideo.setAttribute('webkit-playsinline', 'true')
-    currentVideo.preload = 'auto'
-    // Set loading priority
-    if ('fetchPriority' in currentVideo) {
-      (currentVideo as any).fetchPriority = 'high'
-    }
-    currentVideo.src = videos[0]
-    // Start loading immediately
-    currentVideo.load()
-    
-    // Preload next video in background
-    const nextVideo = video2Ref.current
-    if (nextVideo) {
-      nextVideo.preload = 'auto'
-      nextVideo.src = videos[1]
-      nextVideo.load()
-    }
-
-    const playVideo = async () => {
-      try {
-        currentVideo.muted = true
-        currentVideo.volume = 0
-        if (currentVideo.paused) {
-          await currentVideo.play()
-        }
-      } catch (error) {
-        // Retry immediately
-        setTimeout(() => playVideo(), 100)
-      }
-    }
-
-    const handleCanPlay = () => {
-      playVideo()
-        }
-
-    const handlePause = () => {
-      // Immediately resume if paused
-      playVideo()
-    }
-
-    const handleWaiting = () => {
-      // Resume when buffering completes
-      const resumeOnCanPlay = () => {
-        playVideo()
-        currentVideo.removeEventListener('canplay', resumeOnCanPlay)
-      }
-      currentVideo.addEventListener('canplay', resumeOnCanPlay, { once: true })
-    }
-
-    currentVideo.addEventListener('canplay', handleCanPlay, { once: true })
-    currentVideo.addEventListener('loadeddata', handleCanPlay, { once: true })
-    currentVideo.addEventListener('pause', handlePause)
-    currentVideo.addEventListener('waiting', handleWaiting)
-    
-    if (currentVideo.readyState >= 2) {
-      playVideo()
-    }
-
-    return () => {
-      currentVideo.removeEventListener('canplay', handleCanPlay)
-      currentVideo.removeEventListener('loadeddata', handleCanPlay)
-      currentVideo.removeEventListener('pause', handlePause)
-      currentVideo.removeEventListener('waiting', handleWaiting)
-    }
-  }, [videos])
-
-  // Handle seamless video transitions
-  useEffect(() => {
-    const currentVideo = activeVideo === 'video1' ? video1Ref.current : video2Ref.current
-    const nextVideo = activeVideo === 'video1' ? video2Ref.current : video1Ref.current
-    if (!currentVideo || !nextVideo) return
-
-    let isMounted = true
-    let hasSwitched = false
-
-    // Ensure current video never pauses
-    const forceCurrentPlay = async () => {
-      if (!isMounted || !currentVideo || hasSwitched) return
-      if (currentVideo.paused && !currentVideo.ended) {
-        try {
-          currentVideo.muted = true
-          currentVideo.volume = 0
-          await currentVideo.play()
-        } catch (error) {
-          setTimeout(() => forceCurrentPlay(), 100)
-        }
-      }
-    }
-
-    const handleCurrentPause = () => {
-      forceCurrentPlay()
-    }
-
-    const handleCurrentWaiting = () => {
-      const resumeOnCanPlay = () => {
-        forceCurrentPlay()
-        currentVideo.removeEventListener('canplay', resumeOnCanPlay)
-      }
-      currentVideo.addEventListener('canplay', resumeOnCanPlay, { once: true })
-    }
-
-    currentVideo.addEventListener('pause', handleCurrentPause)
-    currentVideo.addEventListener('waiting', handleCurrentWaiting)
-
-    // Preload next video
-    const nextIndex = (currentVideoIndex + 1) % videos.length
-    nextVideo.muted = true
-    nextVideo.volume = 0
-    nextVideo.playsInline = true
-    nextVideo.setAttribute('playsinline', 'true')
-    nextVideo.setAttribute('webkit-playsinline', 'true')
-    nextVideo.preload = 'auto'
-    nextVideo.src = videos[nextIndex]
-    nextVideo.load()
-
-    // Ensure next video is ready to play
-    const ensureNextVideoReady = async () => {
-      if (!isMounted || !nextVideo) return
-      if (nextVideo.readyState < 3) {
-        const waitForReady = () => {
-          return new Promise<void>((resolve) => {
-            if (nextVideo.readyState >= 3) {
-              resolve()
-            } else {
-              const onCanPlay = () => {
-                nextVideo.removeEventListener('canplay', onCanPlay)
-                resolve()
-              }
-              nextVideo.addEventListener('canplay', onCanPlay, { once: true })
-            }
-          })
-        }
-        await waitForReady()
-      }
-    }
-
-    const switchToNextVideo = async () => {
-      if (!isMounted || hasSwitched) return
-      hasSwitched = true
-
-      // Prepare next video
-      nextVideo.currentTime = 0
-      await ensureNextVideoReady()
-
-      // Play next video immediately
-      try {
-        nextVideo.muted = true
-        nextVideo.volume = 0
-        await nextVideo.play()
-      } catch (error) {
-        // Retry immediately
-        setTimeout(() => {
-          if (isMounted && nextVideo) {
-            nextVideo.play().catch(() => {})
-      }
-        }, 100)
-      }
-
-      // Switch active video
-      setActiveVideo(prev => prev === 'video1' ? 'video2' : 'video1')
-      setCurrentVideoIndex(nextIndex)
-    }
-
-    // Monitor current video time and switch before it ends
-    const checkTime = () => {
-      if (!isMounted || !currentVideo || hasSwitched) return
-      
-      const duration = currentVideo.duration
-      const currentTime = currentVideo.currentTime
-      
-      // Switch 0.3 seconds before the video ends for seamless transition
-      if (duration > 0 && currentTime > 0 && (duration - currentTime) <= 0.3) {
-        switchToNextVideo()
-      }
-    }
-
-    const handleTimeUpdate = () => {
-      checkTime()
-      // Also check if paused during time update
-      forceCurrentPlay()
-    }
-
-    const handleVideoEnd = () => {
-      if (isMounted && !hasSwitched) {
-        switchToNextVideo()
-      }
-    }
-
-    // Add event listeners
-    currentVideo.addEventListener('timeupdate', handleTimeUpdate)
-    currentVideo.addEventListener('ended', handleVideoEnd)
-
-    // Fallback timer
-    switchTimerRef.current = setTimeout(() => {
-      if (isMounted && currentVideo && !currentVideo.ended && !hasSwitched) {
-        switchToNextVideo()
-      }
-    }, 7000)
-
-    // Cleanup
-    return () => {
-      isMounted = false
-      if (switchTimerRef.current) {
-        clearTimeout(switchTimerRef.current)
-      }
-      currentVideo.removeEventListener('timeupdate', handleTimeUpdate)
-      currentVideo.removeEventListener('ended', handleVideoEnd)
-      currentVideo.removeEventListener('pause', handleCurrentPause)
-      currentVideo.removeEventListener('waiting', handleCurrentWaiting)
-    }
-  }, [currentVideoIndex, activeVideo, videos])
-
-  // Handle user interaction for autoplay - ensure videos play on any interaction
-  useEffect(() => {
-    const handleInteraction = async () => {
-      const video1 = video1Ref.current
-      const video2 = video2Ref.current
-      
-      const playVideo = async (video: HTMLVideoElement | null) => {
-        if (!video) return
-        if (video.paused) {
-          try {
-          video.muted = true
-          video.volume = 0
-          await video.play()
-        } catch (error) {
-            // Retry
-            setTimeout(() => playVideo(video), 100)
-          }
-        }
-      }
-      
-      playVideo(video1)
-      playVideo(video2)
-    }
-
-    const events = ['touchstart', 'click', 'scroll', 'mousemove', 'keydown']
-    events.forEach(event => {
-      document.addEventListener(event, handleInteraction, { once: true, passive: true })
-    })
-
-    return () => {
-      events.forEach(event => {
-        document.removeEventListener(event, handleInteraction)
-      })
     }
   }, [])
 
   return (
-    <section className="relative min-h-screen w-full overflow-hidden">
-      {/* Video Background - Dual videos for seamless transitions */}
-        <div className="absolute inset-0 z-[1]">
-        {/* Primary Video */}
-          <video
-          ref={video1Ref}
-            autoPlay
-            muted
-            playsInline
-            preload="auto"
-            loop={false}
-            controls={false}
-            disablePictureInPicture
-            disableRemotePlayback
-          className={`w-full h-full object-cover absolute inset-0 transition-opacity duration-300 ${
-            activeVideo === 'video1' ? 'opacity-100 z-10' : 'opacity-0 z-0'
-          }`}
-            aria-label="Hero background video"
-            style={{ pointerEvents: 'none' }}
-            onPause={(e) => {
-            // Immediately resume if paused
-              const video = e.currentTarget
-            video.play().catch(() => {
-              setTimeout(() => video.play(), 100)
-            })
-          }}
-          onWaiting={(e) => {
-            // Resume when buffering completes
-              const video = e.currentTarget
-            const resumeOnCanPlay = () => {
-              video.play().catch(() => {})
-              video.removeEventListener('canplay', resumeOnCanPlay)
-            }
-            video.addEventListener('canplay', resumeOnCanPlay, { once: true })
-          }}
-        />
-        
-        {/* Secondary Video for seamless switching */}
+    <section className="relative min-h-[100svh] w-full overflow-hidden">
+      {/* Single, deferred video background */}
+      <div className="absolute inset-0 z-[1]" aria-hidden="true">
         <video
-          ref={video2Ref}
-          autoPlay
+          ref={videoRef}
           muted
           playsInline
-          preload="auto"
-          loop={false}
+          preload="none"
+          loop
           controls={false}
-          disablePictureInPicture
-          disableRemotePlayback
-          className={`w-full h-full object-cover absolute inset-0 transition-opacity duration-300 ${
-            activeVideo === 'video2' ? 'opacity-100 z-10' : 'opacity-0 z-0'
-          }`}
-          aria-label="Hero background video"
+          className="w-full h-full object-cover absolute inset-0"
           style={{ pointerEvents: 'none' }}
-          onPause={(e) => {
-            // Immediately resume if paused
-            const video = e.currentTarget
-            video.play().catch(() => {
-              setTimeout(() => video.play(), 100)
-            })
-          }}
-          onWaiting={(e) => {
-            // Resume when buffering completes
-            const video = e.currentTarget
-            const resumeOnCanPlay = () => {
-              video.play().catch(() => {})
-              video.removeEventListener('canplay', resumeOnCanPlay)
-            }
-            video.addEventListener('canplay', resumeOnCanPlay, { once: true })
-            }}
-          />
-        
+          {...(shouldLoadVideo
+            ? { src: '/videos/Greenthumb Website Shot 1.mp4', autoPlay: true }
+            : {})}
+        />
         <div className="absolute inset-0 video-overlay z-20" />
-        </div>
+      </div>
 
       {/* Fallback gradient */}
       <div className="absolute inset-0 z-0 bg-gradient-to-br from-primary-900 via-primary-700 to-primary-500">
@@ -467,14 +58,14 @@ export default function Hero() {
       </div>
 
       {/* Hero Content */}
-      <div className="relative z-10 h-full flex flex-col justify-center pt-28 pb-16 md:pt-0 md:pb-0">
+      <div className="relative z-10 h-full flex flex-col justify-center pt-28 pb-12 md:pt-28">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
           <div className="max-w-4xl mx-auto text-center">
             <motion.h1
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="text-4xl sm:text-5xl md:text-7xl font-bold text-white mb-6 leading-tight"
+              className="text-4xl sm:text-5xl md:text-6xl font-bold text-white mb-6 leading-tight"
             >
               Best Irrigation & Lawn Care
               <br />
@@ -485,7 +76,7 @@ export default function Hero() {
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.4 }}
-              className="text-xl md:text-2xl text-white/90 mb-12 leading-relaxed max-w-3xl mx-auto"
+              className="text-lg sm:text-xl md:text-2xl text-white/90 mb-10 leading-relaxed max-w-3xl mx-auto"
             >
               Professional lawn care services, smart irrigation systems, and garden maintenance 
               across Kenya and East Africa. Trusted by hundreds of homeowners and businesses in Nairobi.

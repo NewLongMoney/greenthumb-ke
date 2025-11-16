@@ -2,22 +2,28 @@
 
 import { motion } from 'framer-motion'
 import Script from 'next/script'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 export default function Gallery() {
+  const [loadEmbed, setLoadEmbed] = useState(false)
+
   useEffect(() => {
-    // Initialize TikTok embed when script loads
+    if (!loadEmbed) return
     if (typeof window !== 'undefined' && (window as any).tiktok) {
-      (window as any).tiktok.init()
+      try {
+        (window as any).tiktok.init()
+      } catch {}
     }
-  }, [])
+  }, [loadEmbed])
 
   return (
     <>
-      <Script 
-        src="https://www.tiktok.com/embed.js" 
-        strategy="lazyOnload"
-      />
+      {loadEmbed ? (
+        <Script 
+          src="https://www.tiktok.com/embed.js" 
+          strategy="afterInteractive"
+        />
+      ) : null}
       
       <section id="gallery" className="py-20 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -45,24 +51,49 @@ export default function Gallery() {
               className="w-full max-w-4xl"
             >
               <div className="bg-white rounded-2xl shadow-xl p-4 md:p-8">
-                <blockquote 
-                  className="tiktok-embed" 
-                  cite="https://www.tiktok.com/@greenthumbkenya" 
-                  data-unique-id="greenthumbkenya" 
-                  data-embed-type="creator"
-                  style={{ maxWidth: '100%', minWidth: '288px' }}
-                  title="TikTok feed from @greenthumbkenya"
-                >
-                  <section>
-                    <a 
-                      target="_blank" 
-                      href="https://www.tiktok.com/@greenthumbkenya?_r=1&_t=ZM-91AQoayz14u"
+                {loadEmbed ? (
+                  <blockquote 
+                    className="tiktok-embed" 
+                    cite="https://www.tiktok.com/@greenthumbkenya" 
+                    data-unique-id="greenthumbkenya" 
+                    data-embed-type="creator"
+                    style={{ maxWidth: '100%', minWidth: '288px' }}
+                    title="TikTok feed from @greenthumbkenya"
+                    data-iframe-title="TikTok timeline from @greenthumbkenya"
+                  >
+                    <section>
+                      <a 
+                        target="_blank" 
+                        href="https://www.tiktok.com/@greenthumbkenya?_r=1&_t=ZM-91AQoayz14u"
+                        rel="noopener noreferrer"
+                      >
+                        @greenthumbkenya
+                      </a>
+                    </section>
+                  </blockquote>
+                ) : (
+                  <div className="flex flex-col items-center text-center gap-4">
+                    <p className="text-gray-700">
+                      Load our TikTok feed (third‑party content; adds extra network requests)
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setLoadEmbed(true)}
+                      className="px-5 py-3 rounded-lg bg-black text-white hover:bg-gray-800"
+                      aria-label="Load TikTok feed"
+                    >
+                      Load TikTok Feed
+                    </button>
+                    <a
+                      className="text-brand-green underline"
+                      href="https://www.tiktok.com/@greenthumbkenya"
+                      target="_blank"
                       rel="noopener noreferrer"
                     >
-                      @greenthumbkenya
+                      Or open on TikTok
                     </a>
-                  </section>
-                </blockquote>
+                  </div>
+                )}
               </div>
             </motion.div>
 
