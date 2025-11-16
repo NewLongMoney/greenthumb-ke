@@ -81,13 +81,9 @@ export default function Hero() {
           muted
           playsInline
           preload="none"
-          loop
           controls={false}
           className="w-full h-full object-cover absolute inset-0"
           style={{ pointerEvents: 'none' }}
-          {...(shouldLoadVideo
-            ? { src: '/videos/Greenthumb Website Shot 1.mp4', autoPlay: true }
-            : {})}
         />
         <div className="absolute inset-0 video-overlay z-20" />
       </div>
