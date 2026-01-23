@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import { ArrowLeft, Calendar, User, Clock } from 'lucide-react'
 import { notFound } from 'next/navigation'
 
@@ -9,6 +10,7 @@ const blogContent: Record<string, any> = {
     author: 'GreenThumb KE Team',
     readTime: '8 min read',
     category: 'Lawn Care',
+    coverImage: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=1600&h=900&fit=crop&q=80',
     content: `
       <h2>Understanding Kenya's Climate for Lawn Care</h2>
       <p>Kenya's diverse climate zones present unique challenges and opportunities for lawn maintenance. From the coastal regions to the highlands, understanding your local climate is crucial for a thriving lawn.</p>
@@ -104,6 +106,7 @@ const blogContent: Record<string, any> = {
     author: 'GreenThumb KE Team',
     readTime: '10 min read',
     category: 'Irrigation',
+    coverImage: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=1600&h=900&fit=crop&q=80',
     content: `
       <h2>Why Water Efficiency Matters in Kenya</h2>
       <p>Water scarcity is an increasing concern in Kenya, especially in urban areas. Modern irrigation systems can reduce water consumption by up to 50% while maintaining healthier, more vibrant landscapes.</p>
@@ -222,6 +225,7 @@ const blogContent: Record<string, any> = {
     author: 'GreenThumb KE Team',
     readTime: '12 min read',
     category: 'Hydroponics',
+    coverImage: 'https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?w=1600&h=900&fit=crop&q=80',
     content: `
       <h2>What is Hydroponics?</h2>
       <p>Hydroponics is a method of growing plants without soil, using mineral nutrient solutions in water. This revolutionary farming technique is perfect for Kenya's climate and growing urban population.</p>
@@ -418,6 +422,7 @@ const blogContent: Record<string, any> = {
     author: 'GreenThumb KE Team',
     readTime: '7 min read',
     category: 'Garden Design',
+    coverImage: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=1600&h=900&fit=crop&q=80',
     content: `
       <h2>What Makes a Garden Sustainable?</h2>
       <p>A sustainable garden works with nature, not against it. It conserves water, supports local wildlife, reduces chemical use, and creates a healthy ecosystem that requires minimal maintenance over time.</p>
@@ -641,6 +646,22 @@ export default function BlogPost({ params }: { params: { slug: string } }) {
           </Link>
         </div>
       </div>
+
+      {/* Cover Image */}
+      {post.coverImage && (
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 mb-12">
+          <div className="relative aspect-[16/9] w-full rounded-2xl overflow-hidden shadow-2xl">
+            <Image
+              src={post.coverImage}
+              alt={post.title}
+              fill
+              className="object-cover"
+              priority
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 1200px"
+            />
+          </div>
+        </div>
+      )}
 
       {/* Article Header */}
       <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">

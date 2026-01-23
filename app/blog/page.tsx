@@ -1,5 +1,6 @@
 import { Metadata } from 'next'
 import Link from 'next/link'
+import Image from 'next/image'
 import { Calendar, User, ArrowRight } from 'lucide-react'
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ const blogPosts = [
     author: 'GreenThumb KE Team',
     category: 'Lawn Care',
     readTime: '8 min read',
+    coverImage: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=1200&h=600&fit=crop&q=80',
   },
   {
     slug: 'water-efficient-irrigation-systems',
@@ -25,6 +27,7 @@ const blogPosts = [
     author: 'GreenThumb KE Team',
     category: 'Irrigation',
     readTime: '10 min read',
+    coverImage: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=1200&h=600&fit=crop&q=80',
   },
   {
     slug: 'hydroponics-beginners-guide-kenya',
@@ -34,6 +37,7 @@ const blogPosts = [
     author: 'GreenThumb KE Team',
     category: 'Hydroponics',
     readTime: '12 min read',
+    coverImage: 'https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?w=1200&h=600&fit=crop&q=80',
   },
   {
     slug: 'sustainable-garden-design-tips',
@@ -43,6 +47,7 @@ const blogPosts = [
     author: 'GreenThumb KE Team',
     category: 'Garden Design',
     readTime: '7 min read',
+    coverImage: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=1200&h=600&fit=crop&q=80',
   },
 ]
 
@@ -69,8 +74,15 @@ export default function BlogPage() {
                 href={`/blog/${post.slug}`}
                 className="group bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300"
               >
-                <div className="bg-gradient-to-br from-brand-green to-primary-600 h-48 flex items-center justify-center">
-                  <span className="text-white text-6xl font-bold opacity-20">GT</span>
+                <div className="relative h-48 overflow-hidden">
+                  <Image
+                    src={post.coverImage}
+                    alt={post.title}
+                    fill
+                    className="object-cover group-hover:scale-110 transition-transform duration-500"
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
                 </div>
                 <div className="p-6">
                   <div className="flex items-center space-x-4 text-sm text-gray-600 mb-3">
