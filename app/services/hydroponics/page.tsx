@@ -340,14 +340,25 @@ export default function HydroponicsPage() {
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            {[1, 2, 3, 4, 5, 6].map((item) => (
+            {[
+              'https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?w=800&h=800&fit=crop&q=80',
+              'https://images.unsplash.com/photo-1593113598332-cd288d649433?w=800&h=800&fit=crop&q=80',
+              'https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?w=800&h=800&fit=crop&q=80',
+              'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=800&h=800&fit=crop&q=80',
+              'https://images.unsplash.com/photo-1558618047-3c8c76ca7d13?w=800&h=800&fit=crop&q=80',
+              'https://images.unsplash.com/photo-1593941707882-a5bac6861d75?w=800&h=800&fit=crop&q=80',
+            ].map((src, item) => (
               <div 
                 key={item}
-                className="aspect-square bg-gradient-to-br from-brand-green to-primary-600 rounded-xl overflow-hidden group cursor-pointer"
+                className="aspect-square rounded-xl overflow-hidden group cursor-pointer relative shadow-lg hover:shadow-xl transition-shadow"
               >
-                <div className="w-full h-full flex items-center justify-center text-white/20 text-6xl font-bold group-hover:scale-110 transition-transform">
-                  GT
-                </div>
+                <Image
+                  src={src}
+                  alt={`Hydroponic system ${item + 1}`}
+                  fill
+                  className="object-cover group-hover:scale-110 transition-transform duration-500"
+                  sizes="(max-width: 768px) 50vw, 33vw"
+                />
               </div>
             ))}
           </div>

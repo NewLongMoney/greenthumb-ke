@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Quote } from 'lucide-react'
+import Image from 'next/image'
 
 export default function BeforeAfter() {
   const [sliderPosition, setSliderPosition] = useState(50)
@@ -79,24 +80,32 @@ export default function BeforeAfter() {
             onTouchStart={() => setIsDragging(true)}
           >
             {/* After Image (Background) */}
-            <div className="absolute inset-0 bg-gradient-to-br from-brand-green to-primary-600">
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="text-white text-2xl font-bold bg-black/20 px-8 py-4 rounded-lg backdrop-blur-sm">
-                  AFTER: Lush Green Paradise
-                </div>
-              </div>
+            <div className="absolute inset-0">
+              <Image
+                src="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=1200&h=800&fit=crop&q=80"
+                alt="After: Lush green lawn transformation"
+                fill
+                className="object-cover"
+                priority
+                sizes="(max-width: 768px) 100vw, 80vw"
+              />
+              <div className="absolute inset-0 bg-black/20" />
             </div>
 
             {/* Before Image (Overlay) */}
             <div
-              className="absolute inset-0 bg-gradient-to-br from-amber-200 to-yellow-600"
+              className="absolute inset-0"
               style={{ clipPath: `inset(0 ${100 - sliderPosition}% 0 0)` }}
             >
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="text-white text-2xl font-bold bg-black/20 px-8 py-4 rounded-lg backdrop-blur-sm">
-                  BEFORE: Dry & Patchy
-                </div>
-              </div>
+              <Image
+                src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=1200&h=800&fit=crop&q=80"
+                alt="Before: Dry and patchy lawn"
+                fill
+                className="object-cover"
+                priority
+                sizes="(max-width: 768px) 100vw, 80vw"
+              />
+              <div className="absolute inset-0 bg-black/30" />
             </div>
 
             {/* Slider Handle */}

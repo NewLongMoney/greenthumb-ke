@@ -6,10 +6,10 @@ import { ArrowRight, Phone } from 'lucide-react'
 
 // Stable playlist constant to satisfy react-hooks/exhaustive-deps
 const PLAYLIST = [
-  '/videos/Greenthumb Website Shot 1.mp4',
-  '/videos/Greenthumb Website Shot 2.mp4',
-  '/videos/Greenthumb Website Shot 3.mp4',
-  '/videos/Greenthumb Website Shot 4.mp4',
+    '/videos/Greenthumb Website Shot 1.mp4',
+    '/videos/Greenthumb Website Shot 2.mp4',
+    '/videos/Greenthumb Website Shot 3.mp4',
+    '/videos/Greenthumb Website Shot 4.mp4',
 ]
 
 export default function Hero() {
@@ -60,7 +60,7 @@ export default function Hero() {
     const onCanPlay = () => ensurePlay()
     const onEnded = () => {
       setVideoIndex((i) => (i + 1) % PLAYLIST.length)
-    }
+      }
 
     el.addEventListener('canplay', onCanPlay, { once: true })
     el.addEventListener('ended', onEnded)
@@ -82,11 +82,12 @@ export default function Hero() {
           playsInline
           preload="none"
           controls={false}
+          poster="https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=1920&h=1080&fit=crop&q=80"
           className="w-full h-full object-cover absolute inset-0"
           style={{ pointerEvents: 'none' }}
-        />
+          />
         <div className="absolute inset-0 video-overlay z-20" />
-      </div>
+        </div>
 
       {/* Fallback gradient */}
       <div className="absolute inset-0 z-0 bg-gradient-to-br from-primary-900 via-primary-700 to-primary-500">

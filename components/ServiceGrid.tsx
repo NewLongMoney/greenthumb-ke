@@ -23,7 +23,7 @@ export default function ServiceGrid() {
       id: 'lawn-care',
       title: 'Lawn Care Services',
       icon: <Scissors className="w-12 h-12" />,
-      image: '/pictures/Lawn Care Services.png',
+      image: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=1200&h=800&fit=crop&q=80',
       pitch: 'Perfection in Every Blade',
       description: 'Professional lawn maintenance that transforms your outdoor space into a pristine, healthy green oasis.',
     },
@@ -31,7 +31,7 @@ export default function ServiceGrid() {
       id: 'irrigation',
       title: 'Irrigation Systems',
       icon: <Droplets className="w-12 h-12" />,
-      image: '/pictures/Irrigation Systems.png',
+      image: 'https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=1200&h=800&fit=crop&q=80',
       pitch: 'Smart Water, Smarter Gardens',
       description: 'Advanced irrigation solutions that save water, reduce costs, and keep your landscape thriving year-round.',
     },
@@ -39,7 +39,7 @@ export default function ServiceGrid() {
       id: 'garden',
       title: 'Garden Services',
       icon: <Sprout className="w-12 h-12" />,
-      image: '/pictures/Gardening Services.png',
+      image: 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=1200&h=800&fit=crop&q=80',
       pitch: 'Where Beauty Meets Nature',
       description: 'Complete garden design and maintenance services that create stunning outdoor spaces tailored to your vision.',
     },
@@ -47,7 +47,7 @@ export default function ServiceGrid() {
       id: 'hydroponics',
       title: 'Hydroponics',
       icon: <Leaf className="w-12 h-12" />,
-      image: '/pictures/Hydroponics Services.png',
+      image: 'https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?w=1200&h=800&fit=crop&q=80',
       pitch: 'Future Growth',
       description: 'Revolutionary soilless food production systems for your home or business—sustainable, efficient, and innovative.',
     },
@@ -105,7 +105,7 @@ export default function ServiceGrid() {
                   onError={() => {
                     setImageErrors(prev => new Set(prev).add(service.id))
                   }}
-                  unoptimized={service.image.startsWith('/')}
+                  unoptimized={false}
                 />
               </div>
               )}
