@@ -169,3 +169,9 @@ This Next.js app can be deployed to:
 
 **Built with 💚 for a greener Kenya**
 
+
+## Live URL
+- https://greenthumb-ke.vercel.app is paused (HTTP 402). No Cloudflare deploy.
+
+---
+Built by Kevin Milo of Captivart (captivart.art).
